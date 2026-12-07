@@ -23,6 +23,7 @@ pub struct OcrConfig {
 #[serde(default)]
 pub struct TranslateConfig {
     pub backend: String,
+    pub bing_url: Option<String>,
     pub mozhi_url: Option<String>,
     pub engine: String,
     pub target: Option<String>,
@@ -31,7 +32,8 @@ pub struct TranslateConfig {
 impl Default for TranslateConfig {
     fn default() -> Self {
         Self {
-            backend: "mozhi".into(),
+            backend: "bing".into(),
+            bing_url: None,
             mozhi_url: None,
             engine: "google".into(),
             target: None,
@@ -100,7 +102,8 @@ mod tests {
         let config = parse_config("").unwrap();
         assert!(config.output_dir.is_none());
         assert!(config.ocr.python.is_none());
-        assert_eq!(config.translate.backend, "mozhi");
+        assert_eq!(config.translate.backend, "bing");
+        assert!(config.translate.bing_url.is_none());
         assert_eq!(config.translate.engine, "google");
         assert!(config.translate.mozhi_url.is_none());
         assert!(config.translate.target.is_none());
@@ -115,6 +118,7 @@ ocr:
   python: /opt/ocr/bin/python
 translate:
   backend: mozhi
+  bing_url: https://cn.bing.com/translator
   mozhi_url: http://127.0.0.1:3000
   engine: duckduckgo
   target: ja
@@ -126,6 +130,11 @@ translate:
         assert_eq!(
             config.ocr.python,
             Some(PathBuf::from("/opt/ocr/bin/python"))
+        );
+        assert_eq!(config.translate.backend, "mozhi");
+        assert_eq!(
+            config.translate.bing_url.as_deref(),
+            Some("https://cn.bing.com/translator")
         );
         assert_eq!(
             config.translate.mozhi_url.as_deref(),

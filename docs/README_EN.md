@@ -174,9 +174,8 @@ The OCR window can send the current text to translation in one click; the transl
 Popups float as overlay layers (see section 8); close them with `Esc` or the header button.
 Window size adapts to the current screen: image-left/text-right on landscape displays, image-top/text-bottom on portrait ones.
 
-Translation is served by public [mozhi](https://codeberg.org/aryak/mozhi) instances (aggregating Google and other engines, no API key needed),
-failing over across multiple instances by default; Chinese content auto-translates to English, other languages to Chinese.
-Public instances may be rate-limited; heavy users should point the config file at a self-hosted instance (see section 5).
+Translation uses Bing Translator by default (no API key required); Chinese content auto-translates to English, other languages to Chinese.
+To use [mozhi](https://codeberg.org/aryak/mozhi) (public or self-hosted instances) instead, switch `translate.backend` in the config file (see section 5).
 
 ### Help
 
@@ -205,14 +204,17 @@ ocr:
   # model_dir: ~/.local/share/ncaptura/models
 
 translate:
-  # Translation backend (only mozhi today; reserved for future backends)
-  # backend: mozhi
+  # Translation backend: bing (default, no key required) / mozhi
+  # backend: bing
 
-  # mozhi instance URL; defaults to automatic failover across public instances
+  # Bing translator entry URL (only for backend: bing; redirects to the nearest endpoint by default)
+  # bing_url: https://www.bing.com/translator
+
+  # mozhi instance URL (only for backend: mozhi); defaults to automatic failover across public instances
   # Self-hosted example (mozhi-git on Arch, default port 3000):
   # mozhi_url: http://127.0.0.1:3000
 
-  # Translation engine: google / duckduckgo / deepl / reverso / yandex / mymemory
+  # mozhi engine (only for backend: mozhi): google / duckduckgo / deepl / reverso / yandex / mymemory
   # engine: google
 
   # Fixed target language; default auto-detects by content (Chinese→English, others→Chinese)
@@ -307,4 +309,4 @@ The first recognition downloads models, so a long wait is normal.
 
 ### Translation fails or times out
 
-Public mozhi instances may be rate-limited; retry later, or point `translate.mozhi_url` in `config.yaml` at a self-hosted instance.
+If Bing Translator is temporarily rate-limited or unreachable, retry later, set `translate.bing_url` in `config.yaml`, or switch `translate.backend` to `mozhi` (optionally pointing `translate.mozhi_url` at a self-hosted instance).

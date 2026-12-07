@@ -171,9 +171,8 @@ OCR 窗口可一键「翻译」当前识别文本；翻译窗口可在标题栏�
 弹窗为悬浮覆盖层（见第 8 节），按 `Esc` 或右上角按钮关闭；
 窗口尺寸随所在屏幕自适应：横屏为左图右文，竖屏自动切换为上图下文。
 
-翻译通过 [mozhi](https://codeberg.org/aryak/mozhi) 公共实例完成（聚合 Google 等引擎，免 API key），
-默认在多个实例间自动故障转移；中文内容自动译向英文，其他语言译向中文。
-公共实例存在限流可能，频繁使用建议在配置文件中指向自托管实例（见第 5 节）。
+翻译默认通过 Bing 翻译接口完成（免 API key，国内可直连）；中文内容自动译向英文，其他语言译向中文。
+如需改用 [mozhi](https://codeberg.org/aryak/mozhi)（公共或自托管实例），可在配置文件中切换 `translate.backend`（见第 5 节）。
 
 ### 帮助
 
@@ -202,14 +201,17 @@ ocr:
   # model_dir: ~/.local/share/ncaptura/models
 
 translate:
-  # 翻译后端（当前仅 mozhi，为未来后端预留）
-  # backend: mozhi
+  # 翻译后端：bing（默认，免 key） / mozhi
+  # backend: bing
 
-  # mozhi 实例地址；缺省为多个公共实例自动故障转移
+  # Bing 翻译入口地址（仅 backend: bing 生效，默认自动跳转就近节点）
+  # bing_url: https://www.bing.com/translator
+
+  # mozhi 实例地址（仅 backend: mozhi 生效）；缺省为多个公共实例自动故障转移
   # 自托管示例（Arch 可安装 mozhi-git，默认端口 3000）：
   # mozhi_url: http://127.0.0.1:3000
 
-  # 翻译引擎：google / duckduckgo / deepl / reverso / yandex / mymemory
+  # mozhi 翻译引擎（仅 backend: mozhi 生效）：google / duckduckgo / deepl / reverso / yandex / mymemory
   # engine: google
 
   # 固定目标语言；缺省按内容自动判断（中文→英文，其他→中文）
@@ -301,4 +303,4 @@ GNOME 48 起交互截图存在上游回归（区域选择可能失败），异�
 
 ### 翻译失败或超时
 
-公共 mozhi 实例可能限流，稍后再试，或在 `config.yaml` 中配置 `translate.mozhi_url` 指向自托管实例。
+若 Bing 翻译临时限流或网络异常，请稍后重试，或在 `config.yaml` 中将 `translate.bing_url` 指定为 `https://cn.bing.com/translator`，或将 `translate.backend` 切换为 `mozhi`（可配合 `translate.mozhi_url` 指向自托管实例）。
