@@ -12,7 +12,7 @@ depends=('gcc-libs' 'glibc' 'vulkan-icd-loader' 'libxkbcommon' 'fontconfig' 'gst
 makedepends=('cargo' 'git' 'pkgconf')
 optdepends=(
   'libpulse: pactl support for --audio auto device selection'
-  'python310: system interpreter used by `ncaptura ocr setup` (any of python310-313 works)'
+  'uv: recommended for automatic OCR Python 3.12 environment setup (fallback: python310-313)'
 )
 provides=("${_pkgname}")
 conflicts=("${_pkgname}")

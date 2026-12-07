@@ -287,3 +287,82 @@ pub fn status_card(
     }
     col
 }
+
+/// Libadwaita 居中进度页（用于 OCR 环境自动初始化等有阶段进度的任务）。
+pub fn progress_card(
+    title: impl Into<SharedString>,
+    detail: impl Into<SharedString>,
+    fraction: f32,
+    t: &AdwTokens,
+) -> Div {
+    let clamped = fraction.clamp(0.0, 1.0);
+    let fill_ratio = if clamped > 0.0 {
+        clamped.max(0.03)
+    } else {
+        0.0
+    };
+    let percent = format!("{}%", (clamped * 100.0).round() as u32);
+
+    div()
+        .v_flex()
+        .size_full()
+        .items_center()
+        .justify_center()
+        .gap(px(12.0))
+        .p(px(24.0))
+        .rounded(CARD_RADIUS)
+        .bg(t.surface_subtle)
+        .child(
+            div()
+                .text_base()
+                .font_bold()
+                .text_color(t.text)
+                .child(title.into()),
+        )
+        .child(
+            div()
+                .v_flex()
+                .w_full()
+                .max_w(px(280.0))
+                .gap(px(8.0))
+                .child(
+                    div()
+                        .w_full()
+                        .h(px(6.0))
+                        .rounded_full()
+                        .bg(t.tile_bg)
+                        .overflow_hidden()
+                        .child(
+                            div()
+                                .h_full()
+                                .w(relative(fill_ratio))
+                                .rounded_full()
+                                .bg(t.accent),
+                        ),
+                )
+                .child(
+                    div()
+                        .h_flex()
+                        .w_full()
+                        .items_center()
+                        .justify_between()
+                        .gap(px(8.0))
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w(px(0.0))
+                                .text_xs()
+                                .text_color(t.muted)
+                                .truncate()
+                                .child(detail.into()),
+                        )
+                        .child(
+                            div()
+                                .text_xs()
+                                .font_semibold()
+                                .text_color(t.accent)
+                                .child(percent),
+                        ),
+                ),
+        )
+}

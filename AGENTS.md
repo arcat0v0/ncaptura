@@ -34,8 +34,8 @@ cargo +stable test -- --ignored translates_via_public_instance               # �
 ## 关键约束
 
 - **paddlepaddle 锁定 3.2.2**：3.3.0/3.3.1 在 CPU 推理触发 oneDNN PIR 崩溃（上游已知 bug），升级前必须实机验证
-- **OCR 只用系统 Python**（`/usr/bin/python3.10`–`3.13` 绝对路径探测，paddlepaddle 无 cp314 wheel）；不引入 uv/pyenv 等额外工具链；venv 用 `--clear` 保证可重建
-- **OCR 相关文件必须落在 ncaptura 专属目录**（XDG 规范）：venv 与模型在 `~/.local/share/ncaptura/`，辅助脚本在 `~/.cache/ncaptura/`；模型目录通过 `PADDLE_PDX_CACHE_HOME` 控制，禁止散落 `~/.paddlex`
+- **OCR 优先使用 `uv`，回退系统 Python**：检测到 `uv` 时优先用 `uv venv --python 3.12 --clear` + `uv pip install` 自动准备独立 Python 3.12 环境（通过 `UV_PYTHON_INSTALL_DIR` 落在 `~/.local/share/ncaptura/python`、`UV_CACHE_DIR` 落在 `~/.cache/ncaptura/uv-cache`），绕开系统 Python 3.14 无 paddlepaddle wheel 限制；未安装 `uv` 时回退探测系统/PATH 的 Python 3.10–3.13 + `venv`/`pip`；venv 均用 `--clear` 保证可重建
+- **OCR 相关文件必须落在 ncaptura 专属目录**（XDG 规范）：venv、uv 托管 Python 与模型在 `~/.local/share/ncaptura/`，辅助脚本与 uv 缓存在 `~/.cache/ncaptura/`；模型目录通过 `PADDLE_PDX_CACHE_HOME` 控制，禁止散落 `~/.paddlex`
 - **gtk4 feature 只开 `v4_8`**：`save_dialog.rs` 等旧代码用到 GTK 4.10 起废弃的 API，升级到 `v4_10` 会引入弃用警告，需连同旧代码一起迁移才可开启
 - **翻译设置只进配置文件**（`translate.*`），不经环境变量；`NCAPTURA_OCR_PYTHON` 是 OCR 仅有的环境变量逃生口
 - **Arch 打包必须 `options=('!lto')`**：makepkg 注入的 `-flto=auto` 会让 ring（ureq→rustls 链）的 C 对象被 rust-lld 丢弃符号导致链接失败

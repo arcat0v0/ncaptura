@@ -26,10 +26,17 @@ pub enum ToolMode {
     TranslateText,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
+pub struct TaskProgress {
+    pub fraction: Option<f32>,
+    pub title: String,
+    pub detail: String,
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub enum AsyncResult {
     Idle,
-    Loading,
+    Loading(Option<TaskProgress>),
     Ready(String),
     Error(String),
 }
@@ -45,7 +52,7 @@ impl ToolSheetState {
     pub fn new(mode: ToolMode) -> Self {
         let initial_status = match mode {
             ToolMode::TranslateInput => AsyncResult::Idle,
-            _ => AsyncResult::Loading,
+            _ => AsyncResult::Loading(None),
         };
         Self {
             mode,
@@ -122,8 +129,16 @@ impl ToolSheetState {
 
     pub fn begin_request(&mut self) -> u64 {
         self.generation = self.generation.wrapping_add(1);
-        self.status = AsyncResult::Loading;
+        self.status = AsyncResult::Loading(None);
         self.generation
+    }
+
+    pub fn apply_progress(&mut self, generation: u64, progress: TaskProgress) -> bool {
+        if generation != self.generation {
+            return false;
+        }
+        self.status = AsyncResult::Loading(Some(progress));
+        true
     }
 
     pub fn apply_response(&mut self, generation: u64, result: Result<String, String>) -> bool {
@@ -166,8 +181,24 @@ mod tests {
         let g1 = state.begin_request();
         let g2 = state.begin_request();
 
+        assert!(!state.apply_progress(
+            g1,
+            TaskProgress {
+                fraction: Some(0.5),
+                title: "stale".into(),
+                detail: "stale".into(),
+            }
+        ));
         assert!(!state.apply_response(g1, Ok("stale".into())));
-        assert_eq!(state.status, AsyncResult::Loading);
+        assert_eq!(state.status, AsyncResult::Loading(None));
+
+        let progress = TaskProgress {
+            fraction: Some(0.4),
+            title: "初始化中".into(),
+            detail: "下载依赖".into(),
+        };
+        assert!(state.apply_progress(g2, progress.clone()));
+        assert_eq!(state.status, AsyncResult::Loading(Some(progress)));
 
         assert!(state.apply_response(g2, Ok("fresh".into())));
         assert_eq!(state.ready_text(), Some("fresh"));

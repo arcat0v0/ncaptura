@@ -40,7 +40,7 @@ section = "utils"
 priority = "optional"
 revision = ""
 depends = "libvulkan1, libxkbcommon0, libfontconfig1, gstreamer1.0, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-ugly, gstreamer1.0-pipewire, pipewire, xdg-desktop-portal, grim, slurp, wf-recorder, wl-clipboard"
-recommends = "pulseaudio-utils, python3 (>= 3.10), spectacle"
+recommends = "pulseaudio-utils, uv | python3 (>= 3.10), spectacle"
 assets = [
     ["target/release/ncaptura", "usr/bin/ncaptura", "755"],
     ["data/io.ncaptura.app.desktop", "usr/share/applications/io.ncaptura.app.desktop", "644"],
@@ -80,5 +80,5 @@ wl-clipboard = "*"
 
 [package.metadata.generate-rpm.recommends]
 pulseaudio-utils = "*"
-python3 = "*"
+uv = "*"
 spectacle = "*"

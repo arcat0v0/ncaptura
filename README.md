@@ -104,14 +104,14 @@ cargo +stable build --release
 
 ## 3. OCR 初始化
 
-OCR 识别基于 PaddleOCR 及 Paddle 推理模型（PP-OCR 系列），需要一次性初始化（会在 `~/.local/share/ncaptura/ocr-venv` 创建独立的 Python 虚拟环境，不污染系统 Python）：
+OCR 识别基于 PaddleOCR 及 Paddle 推理模型（PP-OCR 系列），首次使用 OCR 或截图翻译时检测到未初始化环境会**自动初始化**并在窗口内显示进度条；也可以在终端手动提前初始化（会在 `~/.local/share/ncaptura/ocr-venv` 创建独立的 Python 虚拟环境，不污染系统 Python）：
 
 ```bash
 ncaptura ocr setup
 ```
 
-- 使用**系统自带**的 Python（自动探测 `/usr/bin/python3.13` ~ `3.10`），不引入额外工具链
-- paddlepaddle 官方暂未发布 Python 3.14 的预编译包，因此需要系统中有 3.10–3.13 之一（Arch：`sudo pacman -S python310`）
+- **推荐安装 `uv`**（如 Arch：`sudo pacman -S uv`）：检测到 `uv` 时优先自动准备独立的 Python 3.12 运行时（落在 `~/.local/share/ncaptura/python`）并安装依赖，速度更快且不受系统 Python 版本影响
+- **向下兼容**：未安装 `uv` 时回退探测系统/PATH 中的 Python 3.10–3.13（paddlepaddle 官方暂未发布 Python 3.14 的预编译包）
 - paddlepaddle 锁定 3.2.x：3.3.0/3.3.1 在 CPU 推理时会触发 oneDNN PIR 崩溃（`ConvertPirAttribute2RuntimeAttribute not support`）
 
 **模型需要额外下载**：首次执行 OCR 识别时，会自动从 PaddleX 模型服务器（`paddle-model-ecology.bj.bcebos.com`）下载推理模型（约百余 MB）到 `~/.local/share/ncaptura/models`，请保持网络畅通；之后识别完全离线。

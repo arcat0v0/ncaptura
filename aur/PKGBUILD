@@ -11,7 +11,7 @@ makedepends=('cargo')
 optdepends=(
   'spectacle: screenshots on KDE Wayland sessions'
   'libpulse: pactl support for --audio auto device selection'
-  'python310: system interpreter used by `ncaptura ocr setup` (any of python310-313 works)'
+  'uv: recommended for automatic OCR Python 3.12 environment setup (fallback: python310-313)'
 )
 source=("${pkgname}-${pkgver}.tar.gz::https://github.com/arcat0v0/ncaptura/archive/refs/tags/v${pkgver}.tar.gz")
 sha256sums=('SKIP')

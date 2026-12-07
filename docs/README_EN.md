@@ -107,14 +107,14 @@ Use `+stable` explicitly: the default nightly toolchain on the development machi
 
 ## 3. OCR Setup
 
-OCR recognition is built on PaddleOCR and its Paddle inference models (the PP-OCR series) and requires a one-time setup (it creates an isolated Python virtual environment at `~/.local/share/ncaptura/ocr-venv`, leaving your system Python untouched):
+OCR recognition is built on PaddleOCR and its Paddle inference models (the PP-OCR series). On first use, NCaptura **automatically initializes** the OCR environment and displays a progress bar in the window; you can also pre-initialize manually from the terminal (creates an isolated Python virtual environment at `~/.local/share/ncaptura/ocr-venv`, leaving your system Python untouched):
 
 ```bash
 ncaptura ocr setup
 ```
 
-- Uses the **system** Python (auto-detects `/usr/bin/python3.13` ~ `3.10`), no extra toolchain is introduced
-- PaddlePaddle does not publish prebuilt wheels for Python 3.14 yet, so one of 3.10–3.13 must be present (Arch: `sudo pacman -S python310`)
+- **`uv` recommended** (e.g. Arch: `sudo pacman -S uv`): when `uv` is available, NCaptura automatically provisions a standalone Python 3.12 runtime under `~/.local/share/ncaptura/python` and installs dependencies faster without being blocked by system Python 3.14
+- **Backward compatible**: falls back to system/PATH Python 3.10–3.13 if `uv` is not installed (PaddlePaddle does not publish prebuilt wheels for Python 3.14 yet)
 - paddlepaddle is pinned to 3.2.x: 3.3.0/3.3.1 crash on CPU inference inside oneDNN PIR (`ConvertPirAttribute2RuntimeAttribute not support`)
 
 **Models are downloaded separately**: the first OCR run automatically downloads inference models (roughly a hundred MB) from the PaddleX model server (`paddle-model-ecology.bj.bcebos.com`) into `~/.local/share/ncaptura/models`; keep the network available for that first run — recognition is fully offline afterwards.
