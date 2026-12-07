@@ -43,6 +43,9 @@ depends = "libvulkan1, libxkbcommon0, libfontconfig1, gstreamer1.0, gstreamer1.0
 recommends = "pulseaudio-utils, python3 (>= 3.10), spectacle"
 assets = [
     ["target/release/ncaptura", "usr/bin/ncaptura", "755"],
+    ["data/io.ncaptura.app.desktop", "usr/share/applications/io.ncaptura.app.desktop", "644"],
+    ["data/icons/hicolor/scalable/apps/io.ncaptura.app.svg", "usr/share/icons/hicolor/scalable/apps/io.ncaptura.app.svg", "644"],
+    ["data/icons/hicolor/symbolic/apps/io.ncaptura.app-symbolic.svg", "usr/share/icons/hicolor/symbolic/apps/io.ncaptura.app-symbolic.svg", "644"],
     ["README.md", "usr/share/doc/ncaptura/README.md", "644"],
     ["docs/README_EN.md", "usr/share/doc/ncaptura/README_EN.md", "644"],
 ]
@@ -50,6 +53,9 @@ assets = [
 [package.metadata.generate-rpm]
 assets = [
     { source = "target/release/ncaptura", dest = "/usr/bin/ncaptura", mode = "755" },
+    { source = "data/io.ncaptura.app.desktop", dest = "/usr/share/applications/io.ncaptura.app.desktop", mode = "644" },
+    { source = "data/icons/hicolor/scalable/apps/io.ncaptura.app.svg", dest = "/usr/share/icons/hicolor/scalable/apps/io.ncaptura.app.svg", mode = "644" },
+    { source = "data/icons/hicolor/symbolic/apps/io.ncaptura.app-symbolic.svg", dest = "/usr/share/icons/hicolor/symbolic/apps/io.ncaptura.app-symbolic.svg", mode = "644" },
     { source = "LICENSE-APACHE", dest = "/usr/share/licenses/ncaptura/LICENSE-APACHE", mode = "644" },
     { source = "LICENSE-MIT", dest = "/usr/share/licenses/ncaptura/LICENSE-MIT", mode = "644" },
     { source = "README.md", dest = "/usr/share/doc/ncaptura/README.md", mode = "644" },

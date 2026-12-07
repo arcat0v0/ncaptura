@@ -1,12 +1,12 @@
 pkgname=ncaptura
 pkgver=0.1.0
 pkgrel=1
-pkgdesc="GTK4 + Libadwaita screenshot, recording, OCR and translation tool"
+pkgdesc="Wayland screenshot, recording, OCR and translation tool (GPUI)"
 arch=('x86_64')
 options=('!lto')
 url="https://github.com/arcat0v0/ncaptura"
 license=('MIT' 'Apache-2.0')
-depends=('gcc-libs' 'glibc' 'gtk4' 'libadwaita' 'gtk4-layer-shell' 'gstreamer' 'gst-plugins-base' 'gst-plugins-good' 'gst-plugins-ugly' 'gst-plugin-pipewire' 'pipewire' 'xdg-desktop-portal' 'grim' 'slurp' 'wf-recorder' 'wl-clipboard')
+depends=('gcc-libs' 'glibc' 'vulkan-icd-loader' 'libxkbcommon' 'fontconfig' 'gstreamer' 'gst-plugins-base' 'gst-plugins-good' 'gst-plugins-ugly' 'gst-plugin-pipewire' 'pipewire' 'xdg-desktop-portal' 'grim' 'slurp' 'wf-recorder' 'wl-clipboard')
 makedepends=('cargo')
 optdepends=(
   'spectacle: screenshots on KDE Wayland sessions'
@@ -39,6 +39,9 @@ check() {
 package() {
   cd "${srcdir}/${pkgname}-${pkgver}"
   install -Dm755 "target/release/${pkgname}" "${pkgdir}/usr/bin/${pkgname}"
+  install -Dm644 data/io.ncaptura.app.desktop "${pkgdir}/usr/share/applications/io.ncaptura.app.desktop"
+  install -Dm644 data/icons/hicolor/scalable/apps/io.ncaptura.app.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/io.ncaptura.app.svg"
+  install -Dm644 data/icons/hicolor/symbolic/apps/io.ncaptura.app-symbolic.svg "${pkgdir}/usr/share/icons/hicolor/symbolic/apps/io.ncaptura.app-symbolic.svg"
   install -Dm644 README.md "${pkgdir}/usr/share/doc/${pkgname}/README.md"
   install -Dm644 docs/README_EN.md "${pkgdir}/usr/share/doc/${pkgname}/README_EN.md"
   install -Dm644 LICENSE-MIT "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE-MIT"

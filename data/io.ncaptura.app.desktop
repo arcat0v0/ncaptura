@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=NCaptura
+GenericName=Screenshot & Screen Recorder
+GenericName[zh_CN]=截图与录屏工具
+Comment=Wayland screenshot, screen recording, OCR and translation tool
+Comment[zh_CN]=Wayland 截图、录屏、文字识别与翻译工具
+Exec=ncaptura
+Icon=io.ncaptura.app
+Terminal=false
+Categories=Utility;
+Keywords=screenshot;screen;record;ocr;translate;wayland;
+StartupWMClass=io.ncaptura.app
