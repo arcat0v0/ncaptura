@@ -1,138 +1,122 @@
-mod cli_recording_hud;
-mod interactive_dialog;
-mod overlay;
-mod recording_hud;
-mod result_window;
-mod save_dialog;
-mod translate_input;
-mod window_picker;
+pub mod assets;
+pub mod components;
+pub mod shell;
+pub mod state;
+pub mod theme;
+pub mod views;
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
-use adw::prelude::*;
-use anyhow::{Result, bail};
+use gpui_kit::*;
 
-pub use cli_recording_hud::run_cli_recording_hud;
-pub use interactive_dialog::{CaptureMode, InteractiveDialogResult, build_interactive_dialog};
-pub use save_dialog::build_save_dialog;
-pub use window_picker::show_window_picker;
+use crate::capture::CliRecordingState;
+use crate::ui::shell::{OverlaySpec, SurfaceKind};
+use crate::ui::state::recording::RecordingHudState;
+use crate::ui::state::tool::ToolMode;
+use crate::ui::views::capture_flow::CaptureFlowView;
+use crate::ui::views::recording_hud::RecordingHudView;
+use crate::ui::views::tool_sheet::ToolSheetView;
 
-use result_window::{LeftPane, ResultWindowConfig, apply_result_window_css, build_result_window};
-use translate_input::build_translate_input_window;
-
-use crate::ocr::PaddleOcrEngine;
-use crate::translate::default_translator;
-
-pub fn run_ocr_window(image: PathBuf) {
-    run_tool_window("ocr", move |app| {
-        let config = ResultWindowConfig {
-            title: "文字识别",
-            left_label: "原始截图",
-            right_label: "识别结果",
-            loading_label: "正在识别文字…",
-            error_title: "识别失败",
-            namespace: "ncaptura-ocr",
-            left: LeftPane::Screenshot(image.clone()),
-            language_selector: false,
-            translate_button: true,
-            retry_button: false,
+/// 无参启动 `ncaptura`：进入 Kooha 风格单浮窗截图/录屏流。
+pub fn run_capture_app() {
+    shell::run_gpui_app(|cx| {
+        let spec = OverlaySpec {
+            kind: SurfaceKind::Tool,
+            namespace: "ncaptura-capture",
+            width: 312.0,
+            height: 360.0,
         };
-        let task_image = image.clone();
-        build_result_window(
-            app,
-            config,
-            move |_, _| recognize_text(&task_image),
-            Some(show_translate_window),
-        );
+        if let Err(err) = shell::open_overlay_window(spec, cx, |window, cx| {
+            cx.new(|cx| CaptureFlowView::new(window, cx))
+        }) {
+            eprintln!("启动 NCaptura 主界面失败: {err:#}");
+            cx.quit();
+        }
     });
 }
 
-pub fn run_translate_selection_window(source: String) {
-    run_tool_window("translate", move |app| {
-        show_translate_window(app, source.clone());
+/// `ncaptura record start`：右上角共享录屏胶囊 HUD。
+pub fn run_cli_recording_hud(initial_state: CliRecordingState) {
+    shell::run_gpui_app(move |cx| {
+        let spec = OverlaySpec {
+            kind: SurfaceKind::Hud,
+            namespace: "ncaptura-cli-recording-hud",
+            width: 260.0,
+            height: 46.0,
+        };
+        let state = initial_state.clone();
+        if let Err(err) = shell::open_overlay_window(spec, cx, |_, cx| {
+            cx.new(|cx| RecordingHudView::new(RecordingHudState::from_cli(state.clone()), cx))
+        }) {
+            eprintln!("启动录屏浮窗失败: {err:#}");
+            cx.quit();
+        }
     });
 }
 
-pub fn run_translate_region_window(image: PathBuf) {
-    run_tool_window("translate", move |app| {
-        let config = translate_config(LeftPane::Screenshot(image.clone()));
-        let translator = default_translator();
-        let task_image = image.clone();
-        build_result_window(
-            app,
-            config,
-            move |_, target| {
-                let text = recognize_text(&task_image)?;
-                translator.translate(&text, target.as_deref())
-            },
-            None::<fn(&adw::Application, String)>,
-        );
-    });
-}
-
-pub fn run_translate_input_window() {
-    run_tool_window("translate-input", move |app| {
-        build_translate_input_window(app, move |app, text| {
-            show_translate_window(app, text);
-        });
-    });
-}
-
-fn show_translate_window(app: &adw::Application, source: String) {
-    let config = translate_config(LeftPane::SourceText(source));
-    let translator = default_translator();
-    build_result_window(
-        app,
-        config,
-        // 原文可在左侧编辑，因此每次请求都使用窗口传入的当前文本。
-        move |source, target| translator.translate(source.trim(), target.as_deref()),
-        None::<fn(&adw::Application, String)>,
+/// `ncaptura ocr [图片|-]`：OCR 识别结果覆盖层（支持原地切换翻译）。
+pub fn run_ocr_window(image: PathBuf) {
+    run_tool_sheet(
+        "ncaptura-ocr",
+        ToolMode::OcrImage(image),
+        None,
+        920.0,
+        540.0,
     );
 }
 
-fn translate_config(left: LeftPane) -> ResultWindowConfig {
-    ResultWindowConfig {
-        title: "翻译",
-        left_label: match &left {
-            LeftPane::Screenshot(_) => "原始截图",
-            LeftPane::SourceText(_) => "原文",
-        },
-        right_label: "翻译结果",
-        loading_label: "正在翻译…",
-        error_title: "翻译失败",
-        namespace: "ncaptura-translate",
-        left,
-        language_selector: true,
-        translate_button: false,
-        retry_button: true,
-    }
+/// `ncaptura translate region`：截图识别并翻译覆盖层。
+pub fn run_translate_region_window(image: PathBuf) {
+    run_tool_sheet(
+        "ncaptura-translate",
+        ToolMode::TranslateImage(image),
+        None,
+        920.0,
+        540.0,
+    );
 }
 
-fn recognize_text(image: &Path) -> Result<String> {
-    let engine = PaddleOcrEngine::resolve()?;
-    let text = engine.recognize(image)?.text();
-    if text.trim().is_empty() {
-        bail!("未识别到任何文字");
-    }
-    Ok(text)
+/// `ncaptura translate selection`：划词翻译覆盖层（左侧原文可编辑、可互换）。
+pub fn run_translate_selection_window(source: String) {
+    run_tool_sheet(
+        "ncaptura-translate",
+        ToolMode::TranslateText,
+        Some(source),
+        920.0,
+        540.0,
+    );
 }
 
-fn run_tool_window(kind: &str, build: impl Fn(&adw::Application) + 'static) {
-    let app_id = format!("io.ncaptura.{kind}");
-    let app = adw::Application::builder()
-        .application_id(&app_id)
-        .flags(gtk::gio::ApplicationFlags::NON_UNIQUE)
-        .build();
+/// `ncaptura translate input`：输入翻译浮层（回车原地展开为双栏翻译）。
+pub fn run_translate_input_window() {
+    run_tool_sheet(
+        "ncaptura-translate-input",
+        ToolMode::TranslateInput,
+        None,
+        680.0,
+        420.0,
+    );
+}
 
-    app.connect_activate(move |app| {
-        apply_result_window_css();
-        build(app);
-    });
-    app.connect_window_removed(|app, _| {
-        if app.windows().is_empty() {
-            app.quit();
+fn run_tool_sheet(
+    namespace: &'static str,
+    mode: ToolMode,
+    initial_source: Option<String>,
+    width: f32,
+    height: f32,
+) {
+    shell::run_gpui_app(move |cx| {
+        let spec = OverlaySpec {
+            kind: SurfaceKind::Tool,
+            namespace,
+            width,
+            height,
+        };
+        if let Err(err) = shell::open_overlay_window(spec, cx, |window, cx| {
+            cx.new(|cx| ToolSheetView::new(mode.clone(), initial_source.clone(), window, cx))
+        }) {
+            eprintln!("启动工具浮窗失败: {err:#}");
+            cx.quit();
         }
     });
-
-    let _ = app.run_with_args(&["ncaptura"]);
 }
